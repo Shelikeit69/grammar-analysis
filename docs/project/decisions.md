@@ -325,4 +325,4 @@
   规则例句用 `will arrive → 到达`、`came back → 回来`、`should apologize → 道歉`，且评测集另加 3 条留出句（动词 move/sit/tell 不在 SYSTEM 里），避免模型靠照抄例句得分；去掉有歧义的 `lay down`（放下/躺下）。
   同时说明：这些字若是动词词形的一部分（通过、度过、睡着、学会、经过）要保留，只有当它们仅表示时态/体/情态时才去掉。
   v2 自动对照：留出句 gloss 7/15 → 14/15，总分 662 → 669（verification.md）。n26 宾补拆分、r04 偶发格式失败、n12 predicateOf 错一位为既有/随机问题，单独记录不在本次修。
-  TOOL_VERSION 2026-12-12.1；分支 `fix/gloss-base-meaning`。
+  TOOL_VERSION 2026-12-12.1；分支 `fix/gloss-base-meaning`，PR #70。
