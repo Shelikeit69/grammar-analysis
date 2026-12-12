@@ -797,9 +797,9 @@ main 同一输入只有 1/3 拆开，#47 为 3/3。main 本身不稳定，这组
 
 - gloss-excludes 拆开看：留出句（n29/n30/n31/n10/r10）7/15 → 14/15；提示词内句（r03/r07）6/6 → 6/6。规则对未出现在提示词里的句子同样有效，且没有把 v1 的长从句塌缩带回来：clause 72→74、split 13→14、level 40→42、lemma 持平、tense 99→102。
 - 仍存在的回退，如实记录：
-  - **n26** `I saw him cross the street.`：3/3 把宾语补足语 `cross the street` 拆成 `cross`（complement）+ `the street`（object），所以 `role: cross the street → complement` 检查 3/3 未通过（role 回退主要来源）。属宾补结构被拆开，不是本规则的逻辑后果；基线 3/3 不拆。
-  - **r04** `Did you see him yesterday?`：第 2 次格式校验未通过（请求本身成功 requestOk=true），该次 6 个检查项全部计未通过，其中 3 个是 role，另有 lemma、clauseCount、tense 各 1；clauseCount 57→56 just来自这一次。另 1、3 次正常。
-  - **n12** `...I wrote it down and looked it up.`：小品词 down/up 的 `predicateOf` 仍错一位，指向动词前的空格片段；separated 10→8。这是改动前就有的下标计数不稳（见 roadmap「modifies 下标在长句里经常错一位」同类），不是本规则引入。
+  - **n26** `I saw him cross the street.`：3/3 把宾语补足语 `cross the street` 拆成 `cross`（complement）+ `the street`（object），所以 `role: cross the street → complement` 检查 3/3 未通过（role 回退主要来源）。基线 3/3 不拆，v2 为新出现、3/3 稳定复现；原因未定位，可能是本规则的间接副作用。
+  - **r04** `Did you see him yesterday?`：第 2 次格式校验未通过（请求本身成功 requestOk=true），该次 6 个检查项全部计未通过，其中 3 个是 role，另有 lemma、clauseCount、tense 各 1；clauseCount 57→56 只来自这一次。另 1、3 次正常。
+  - **n12** `...I wrote it down and looked it up.`：小品词 down/up 的 `predicateOf` 仍错一位，指向动词前的空格片段；separated 10→8。属改动前就有的下标计数不稳（pre-existing，见 roadmap「modifies 下标在长句里经常错一位」同类）；但 v2 出现 2 次、基线 1 次，次数增多。
 - role 净变化 210→205（−5）：n26 补足语拆开 −3、r04 第 2 次格式失败 −3，另有 1 次其他句 role 由错转对（随机波动）抵消。lemma 净持平、tense 净 +3 同理含随机波动。
-- 判断：v2 在留出句上拿到 14/15，且未触发 v1 的长从句塌缩，总分 662→669。采用此版本。n26 宾补拆分、r04 偶发格式失败、n12 下标错位均为既有/随机问题，单独记录，不在本次修。
+- 判断：v2 在留出句上拿到 14/15，且未触发 v1 的长从句塌缩，总分 662→669。采用此版本。r04 偶发格式失败、n12 下标错位属既有/随机问题，单独记录；n26 宾补 3/3 被拆是 v2 新出现、原因未定位，也单独记录。以上均不在本次修。
 - 每版本每句只跑 3 次、temperature 0，数字不是准确率；参考答案仍是草稿。两版共用同一基线，baseline 未重跑。
