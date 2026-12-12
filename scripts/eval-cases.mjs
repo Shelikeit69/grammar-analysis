@@ -21,7 +21,8 @@ export const EVAL_CASES = [
     {type:'tense', value:PAST}]},
   {id:'r03', input:'You should give it up.', inPrompt:true, checks:[
     {type:'role', text:'it', role:'object'}, {type:'lemma', text:'give', lemma:'give up'},
-    {type:'separated', verb:'give', particle:'up'}, {type:'tense', value:PRESENT}]},
+    {type:'separated', verb:'give', particle:'up'},
+    {type:'gloss-excludes', text:'give', words:['应该']}, {type:'tense', value:PRESENT}]},
   {id:'r04', input:'Did you see him yesterday?', checks:[
     {type:'role', text:'you', role:'subject'}, {type:'role', text:'him', role:'object'},
     {type:'role', text:'yesterday', role:'adverbial'}, {type:'lemma', text:'see', lemma:'see'},
@@ -36,6 +37,7 @@ export const EVAL_CASES = [
   {id:'r07', input:'If it rains, we will stay at home.', inPrompt:true, checks:[
     {type:'role', text:'we', role:'subject'}, {type:'lemma', text:'will stay', lemma:'stay'},
     {type:'level', text:'will stay', level:'core'},
+    {type:'gloss-excludes', text:'will stay', words:['将', '将要']},
     {type:'clause', text:'If it rains', clauseType:'adverbial', subtype:'condition'},
     {type:'tense', value:'一般将来时 · 主动语态；' + PRESENT}]},
   {id:'r08', input:'The book that the teacher who lives next door recommended is useful.', inPrompt:true, checks:[
@@ -53,6 +55,7 @@ export const EVAL_CASES = [
   {id:'r10', input:'Tom opened the door and Mary walked in.', checks:[
     {type:'role', text:'Tom', role:'subject'}, {type:'role', text:'Mary', role:'subject'},
     {type:'level', text:'Mary', level:'core'}, {type:'lemma', text:'opened', lemma:'open'},
+    {type:'gloss-excludes', text:'walked in', words:['了', '过']},
     {type:'clauseCount', count:0}, {type:'tense', value:PAST}]},
 
   // SYSTEM 里出现过的例句。
@@ -196,6 +199,21 @@ export const EVAL_CASES = [
     {type:'lemma', text:'painted', lemma:'paint'}, {type:'role', text:'fence', role:'object'},
     {type:'role', text:'green', role:'complement'}, {type:'modifies', text:'green', target:'fence'},
     {type:'tense', value:PAST}]},
+
+  // 29–31：原形释义 gloss-excludes 的留出（held-out）句，谓语动词 move/sit/tell 不在 SYSTEM 例句里，
+  // 用来区分「模型真的学会规则」和「照抄 SYSTEM 例子」。对应实测过的三种混入：将（时态）、了/过（体）、应该（情态）。
+  {id:'n29', input:'My cousin will move to Canada next month.', checks:[
+    {type:'role', text:'cousin', role:'subject'}, {type:'lemma', text:'will move', lemma:'move'},
+    {type:'gloss-excludes', text:'will move', words:['将', '将要']},
+    {type:'clauseCount', count:0}, {type:'tense', value:'一般将来时 · 主动语态'}]},
+  {id:'n30', input:'The old man sat down on the bench.', checks:[
+    {type:'role', text:'man', role:'subject'}, {type:'lemma', text:'sat down', lemma:['sit down', 'sit']},
+    {type:'gloss-excludes', text:'sat down', words:['了', '过']},
+    {type:'role', text:'on the bench', role:'adverbial'}, {type:'clauseCount', count:0}, {type:'tense', value:PAST}]},
+  {id:'n31', input:'You should tell her the truth.', checks:[
+    {type:'role', text:'You', role:'subject'}, {type:'lemma', text:'should tell', lemma:'tell'},
+    {type:'gloss-excludes', text:'should tell', words:['应该', '该']},
+    {type:'role', text:'truth', role:'object'}, {type:'clauseCount', count:0}, {type:'tense', value:PRESENT}]},
 ];
 
 const words = text => (typeof text === 'string' ? text.toLowerCase().match(/[a-z0-9']+/g) : null) || [];

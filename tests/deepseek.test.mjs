@@ -102,6 +102,20 @@ test('system prompt keeps the multi-word predicate rules', () => {
   ]) assert.ok(SYSTEM.includes(phrase), phrase);
 });
 
+test('system prompt keeps the base-meaning gloss rule on the translation field', () => {
+  for (const phrase of [
+    "For a predicate or linking span, this translation is the base verb's own meaning only",
+    'no tense or aspect words (将, 将要, 了, 过, 着, 正在, 已经) and no modal words (应该, 能, 可以, 会, 必须)',
+    'put the tense and modal meaning in detail',
+    "Keep such a character only when it is part of the verb's own dictionary word (通过, 度过, 睡着, 学会, 经过)",
+    'will arrive → 到达 (not 将到达)',
+    'came back → 回来 (not 回来了)',
+    'should apologize → 道歉 (not 应该道歉)',
+  ]) assert.ok(SYSTEM.includes(phrase), phrase);
+  // The rule must sit on the translation-field description, not inside the predicate/long-clause rules.
+  assert.ok(SYSTEM.indexOf("this translation is the base verb's own meaning only") < SYSTEM.indexOf('When its words are adjacent, the predicate is ONE contiguous span'));
+});
+
 test('system prompt asks for a per-sentence tense', () => {
   for (const phrase of ['"tense":"Chinese tense and voice of the main clause"', 'tense is the Chinese name of the main clause', '一般将来时 · 被动语态', 'Judge the whole predicate span', '"tenseReason":"Chinese evidence for the tense"', 'Never cite a time word that is not in the sentence'])
     assert.ok(SYSTEM.includes(phrase), phrase);
