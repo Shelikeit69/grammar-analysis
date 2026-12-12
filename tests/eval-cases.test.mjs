@@ -14,7 +14,7 @@ const analyze = (text, segments, extra = {}) => validateAnalysis({
 const run = (checks, data) => evaluateEvalCase({checks}, data).map(item => item.pass);
 
 test('评测集用例结构完整', () => {
-  assert.equal(EVAL_CASES.length, 40);
+  assert.equal(EVAL_CASES.length, 43);
   assert.equal(new Set(EVAL_CASES.map(item => item.id)).size, EVAL_CASES.length);
   for (const item of EVAL_CASES) {
     validateInput(item.input);

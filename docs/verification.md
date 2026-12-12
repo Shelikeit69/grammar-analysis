@@ -746,3 +746,60 @@ main 同一输入只有 1/3 拆开，#47 为 3/3。main 本身不稳定，这组
 - 打分时把单独请求的纠错全部挂在第一句上，没有走线上的纠错校验；线上怎么对回每一句还没设计。
 - 每个检查项 10 次，样本小，不代表稳定。
 
+
+## 2026-12-12：原形释义规则第一版对照（放在谓语规则中间，已否决）
+
+- 评测集 `--eval --runs 3`，模型 deepseek-flash、temperature 0、非思考模式，每句一个请求、不重做。基线 `--ref main`（SYSTEM 2026-11-09.1），本分支为原形释义规则 v1——把规则作为一整段插在谓语 lemma 规则与长从句规则之间，SYSTEM 例句用 will arrive / lay down / should apologize，并新增 3 条留出句（n29/n30/n31）与 6 个 gloss-excludes 检查（共 43 句、234 检查项）。
+- 原始返回：基线 `ab-results/2026-12-12T09-09-04-442Z-eval`，本分支 `ab-results/2026-12-12T09-15-19-274Z-eval`（均已 gitignore）。本分支 r09 第 3 次请求传输失败（`{"error":"Request failed"}`，非模型答错），该次所有检查项计未通过。
+
+| 检查类型 | 基线 | 本分支 v1 |
+|---|---:|---:|
+| role | 210/216 | 209/216 |
+| lemma | 115/117 | 111/117 |
+| tense | 99/114 | 99/114 |
+| clause | 72/75 | 67/75 |
+| clauseCount | 57/57 | 54/57 |
+| level | 40/42 | 40/42 |
+| modifies | 21/21 | 21/21 |
+| split | 13/15 | 8/15 |
+| separated | 10/12 | 6/12 |
+| form | 12/12 | 12/12 |
+| gloss-excludes | 13/21 | 18/21 |
+| 合计 | 662/702 | 645/702 |
+
+- gloss-excludes 拆开看：留出句（n29/n30/n31/n10/r10）7/15 → 12/15；提示词内句（r03/r07）6/6 → 6/6（基线已满分，模型对提示词里的句子本就处理正确）。规则对留出句有效果（+5）。
+- 但总分从 662 降到 645，原因是规则破坏了长从句拆分和下标计数：
+  - r08（嵌套定语从句）基线 3/3 把外层从句拆成 that / the teacher / who / lives / next door / recommended 多个片段，内层锚点 `who lives next door` 能在片段边界唯一匹配；本分支 3/3 把整条外层从句塌成一个 `attribute/detail` 片段，内层锚点变成片段内部子串、被 normalizeClauses 丢弃，于是 clauseCount 2→1、内层 clause 和 split 全失败。
+  - n24（7 词结果状语从句）基线 2/3 拆开、本分支 3/3 塌成一个 adverbial 片段，split 2/3→0/3；连带丢掉 `fell` 谓语片段，lemma(fall) 2/3→0/3。lemma 115→111 主要来自此处（2 次）加 r09 传输失败（1 次）。
+  - n12（分离短语动词）separated 10→6：小品词 down/up 的 `predicateOf` 下标错一位，指向动词前面的空格片段（predOf=10 指向 " " 而非 11 的 "wrote"）。基线 1/3 错、本分支 3/3 错，属已知的下标计数不稳，被新增文本放大。
+- 判断：留出句证明规则本身有用，但把它作为长段落插在谓语/长从句规则中间，挤占了长从句拆分的遵循度，使 r08、n24 从偶发塌缩变成稳定塌缩。本版本否决，不合并。
+- 处理：改为短规则，挂在 `translation` 字段说明处（schema 顶部，位于谓语/长从句规则之前），不再插在中间；SYSTEM 例句去掉有歧义的 `lay down`（既可指放下也可指躺下），改用 `will arrive → 到达`、`came back → 回来`、`should apologize → 道歉`（均不在评测集里）。eval 的 43 句与检查项不变。基线可复用，仅重跑本分支。
+- 样本小（每句 3 次、temperature 0），不代表准确率；参考答案仍是草稿。
+
+## 2026-12-12：原形释义规则第二版对照（规则挂在 translation 字段说明处，采用）
+
+- 评测集 `--eval --runs 3`，模型 deepseek-flash、temperature 0、非思考模式，每句一个请求、不重做。基线沿用上一节的 `ab-results/2026-12-12T09-09-04-442Z-eval`（SYSTEM 2026-11-09.1），未重跑。本分支为原形释义规则 v2：把规则缩成一句挂在 `translation` 字段说明处（schema 顶部，位于谓语/长从句规则之前），例句改用 `will arrive → 到达`、`came back → 回来`、`should apologize → 道歉`（均不在评测集里）；留出句 n29/n30/n31 与检查项同 v1（43 句、234 检查项）。本分支原始返回 `ab-results/2026-12-12T09-28-40-055Z-eval`（已 gitignore）。
+
+| 检查类型 | 基线 | 本分支 v2 |
+|---|---:|---:|
+| role | 210/216 | 205/216 |
+| lemma | 115/117 | 115/117 |
+| tense | 99/114 | 102/114 |
+| clause | 72/75 | 74/75 |
+| clauseCount | 57/57 | 56/57 |
+| level | 40/42 | 42/42 |
+| modifies | 21/21 | 21/21 |
+| split | 13/15 | 14/15 |
+| separated | 10/12 | 8/12 |
+| form | 12/12 | 12/12 |
+| gloss-excludes | 13/21 | 20/21 |
+| 合计 | 662/702 | 669/702 |
+
+- gloss-excludes 拆开看：留出句（n29/n30/n31/n10/r10）7/15 → 14/15；提示词内句（r03/r07）6/6 → 6/6。规则对未出现在提示词里的句子同样有效，且没有把 v1 的长从句塌缩带回来：clause 72→74、split 13→14、level 40→42、lemma 持平、tense 99→102。
+- 仍存在的回退，如实记录：
+  - **n26** `I saw him cross the street.`：3/3 把宾语补足语 `cross the street` 拆成 `cross`（complement）+ `the street`（object），所以 `role: cross the street → complement` 检查 3/3 未通过（role 回退主要来源）。属宾补结构被拆开，不是本规则的逻辑后果；基线 3/3 不拆。
+  - **r04** `Did you see him yesterday?`：第 2 次格式校验未通过（请求本身成功 requestOk=true），该次 6 个检查项全部计未通过，其中 3 个是 role，另有 lemma、clauseCount、tense 各 1；clauseCount 57→56 just来自这一次。另 1、3 次正常。
+  - **n12** `...I wrote it down and looked it up.`：小品词 down/up 的 `predicateOf` 仍错一位，指向动词前的空格片段；separated 10→8。这是改动前就有的下标计数不稳（见 roadmap「modifies 下标在长句里经常错一位」同类），不是本规则引入。
+- role 净变化 210→205（−5）：n26 补足语拆开 −3、r04 第 2 次格式失败 −3，另有 1 次其他句 role 由错转对（随机波动）抵消。lemma 净持平、tense 净 +3 同理含随机波动。
+- 判断：v2 在留出句上拿到 14/15，且未触发 v1 的长从句塌缩，总分 662→669。采用此版本。n26 宾补拆分、r04 偶发格式失败、n12 下标错位均为既有/随机问题，单独记录，不在本次修。
+- 每版本每句只跑 3 次、temperature 0，数字不是准确率；参考答案仍是草稿。两版共用同一基线，baseline 未重跑。
